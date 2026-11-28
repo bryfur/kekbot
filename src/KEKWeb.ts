@@ -69,9 +69,12 @@ export function Start(client: Client, store: Store): Server {
         res.sendStatus(404);
     });
 
-    // Anything else gets the page.
-    app.get("/{*path}", (_req, res) => {
-        res.sendFile(path.join(webDir, "index.html"));
+    // Anything else does not exist: the site is one page ("/", served above) and its sections
+    // are #anchors. A real 404 keeps search engines from indexing made-up addresses.
+    app.use((_req, res) => {
+        res.status(404).type("html").send(
+            '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">' +
+            '<title>Not found · KEK</title><p>There is nothing at this address. <a href="/">Back to kekguild.com</a></p></html>');
     });
 
     app.use((err: Error & { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
