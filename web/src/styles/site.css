@@ -13,7 +13,7 @@
   --line: rgba(255, 255, 255, 0.16);
   --display: "Orbitron", "Trebuchet MS", sans-serif;
   --text: "Exo 2", "Segoe UI", Helvetica, Arial, sans-serif;
-  --card: clamp(190px, 30vh, 320px);     /* width of a timeline card; shrinks on short screens */
+  --card: clamp(190px, 30svh, 320px);     /* width of a timeline card; shrinks on short screens */
   color-scheme: dark;
 }
 
@@ -269,7 +269,11 @@ a:hover {
   position: sticky;
   top: 0;
   height: 100vh;
-  height: 100svh;
+  /* The dynamic height: on a phone the screen grows when the address bar slides away, and a
+     pin that stayed the smaller size would leave a strip of the page showing under it. */
+  height: 100dvh;
+  /* Sizes inside are in cqh (1 % of this box), so they follow it and not the phone's largest screen. */
+  container-type: size;
   overflow: hidden;
   background: linear-gradient(180deg, rgba(11, 10, 42, 0.86) 0%, rgba(20, 8, 52, 0.7) 55%, rgba(11, 10, 42, 0.92) 100%);
 }
@@ -279,10 +283,10 @@ a:hover {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(70vh, 80vw);
+  width: min(70cqh, 80vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  transform: translate(-50%, calc(-58% + var(--p, 0) * 26vh));
+  transform: translate(-50%, calc(-58% + var(--p, 0) * 26cqh));
   background:
     repeating-linear-gradient(to bottom, transparent 0 9%, rgba(11, 10, 42, 0.95) 9% 11.5%) 0 58% / 100% 60% no-repeat,
     linear-gradient(180deg, var(--sun), var(--orange) 45%, var(--pink) 85%);
@@ -311,7 +315,7 @@ a:hover {
 
 .timeline__hud {
   position: absolute;
-  top: clamp(3.6rem, 9vh, 5.5rem);
+  top: clamp(3.6rem, 9cqh, 5.5rem);
   left: clamp(1rem, 4vw, 2.5rem);
   right: clamp(1rem, 4vw, 2.5rem);
   z-index: 5;
@@ -323,7 +327,7 @@ a:hover {
 }
 
 .timeline__hud .neon-title {
-  font-size: clamp(1.5rem, 4vh, 2.6rem);
+  font-size: clamp(1.5rem, 4cqh, 2.6rem);
 }
 
 .timeline__era {
@@ -337,7 +341,7 @@ a:hover {
 
 .timeline__years {
   display: block;
-  font-size: clamp(1.1rem, 3.4vh, 2rem);
+  font-size: clamp(1.1rem, 3.4cqh, 2rem);
   font-weight: 900;
   color: rgb(var(--accent));
   text-shadow: 0 0 14px rgba(var(--accent), 0.9);
@@ -440,7 +444,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding-bottom: calc(43vh + 1.6rem);    /* the line is at 57 %: the title ends just above it */
+  padding-bottom: calc(43cqh + 1.6rem);    /* the line is at 57 %: the title ends just above it */
   opacity: 0.25;
   transform: scale(0.94);
   transform-origin: 0 50%;
@@ -455,7 +459,7 @@ a:hover {
 .era__years {
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(2.2rem, min(11vh, 11vw), 6.5rem);
+  font-size: clamp(2.2rem, min(11cqh, 11vw), 6.5rem);
   line-height: 0.95;
   letter-spacing: 0.02em;
   color: transparent;
@@ -468,7 +472,7 @@ a:hover {
   margin: 0.6rem 0 0;
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(1rem, 3.2vh, 1.7rem);
+  font-size: clamp(1rem, 3.2cqh, 1.7rem);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sun);
@@ -528,15 +532,15 @@ a:hover {
 }
 
 .stop--up::after {
-  top: calc(57% - 5.5vh);
-  height: 5.5vh;
+  top: calc(57% - 5.5cqh);
+  height: 5.5cqh;
   transform-origin: 50% 100%;
   background: linear-gradient(rgba(var(--accent), 0.15), rgb(var(--accent)));
 }
 
 .stop--down::after {
   top: 57%;
-  height: 5.5vh;
+  height: 5.5cqh;
   transform-origin: 50% 0;
 }
 
@@ -595,12 +599,12 @@ a:hover {
 }
 
 .stop--up .card {
-  bottom: calc(43% + 5.5vh);
+  bottom: calc(43% + 5.5cqh);
   transform: translateY(-50px) scale(0.9);
 }
 
 .stop--down .card {
-  top: calc(57% + 5.5vh);
+  top: calc(57% + 5.5cqh);
   transform: translateY(50px) scale(0.9);
 }
 
@@ -1118,10 +1122,10 @@ a:hover {
   .timeline__name { grid-column: 1 / -1; text-align: left; font-size: 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 0.35rem; }
 
   /* cards as wide as the screen and the space above the line allow */
-  :root { --card: clamp(180px, min(72vw, 33vh), 320px); }
+  :root { --card: clamp(180px, min(72vw, 33svh), 320px); }
   .timeline__track { padding: 0 60vw 0 6vw; }
   .era { margin: 0 2.2rem 0 0; max-width: 88vw; }
-  .era__years { font-size: min(9.5vw, 9vh); -webkit-text-stroke-width: 1.5px; }
+  .era__years { font-size: min(9.5vw, 9cqh); -webkit-text-stroke-width: 1.5px; }
   .era__name { font-size: 1.05rem; }
   .era__sub { font-size: 0.75rem; }
   .card__title { font-size: 0.85rem; }
