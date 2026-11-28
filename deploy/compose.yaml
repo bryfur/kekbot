@@ -1,9 +1,7 @@
-# Guild services moved from the old Amazon Linux 2 instance (2026-11).
-# KEKBot 2.0 + MongoDB 8 replaced the 2018 image and MongoDB 4.0.4 on 2026-11-27;
-# rollback: compose.v1.yaml, image kekbot:latest, volume guild_mongo-data.
+# The guild's services as they run on the entry box (/opt/guild/compose.yaml).
 # Every container runs under gVisor (runtime: runsc): its own sandboxed kernel.
 # docker-wall.service keeps them away from the WireGuard tunnel, the home
-# networks, the VPC and this host. Caddy on the host serves kekguild.com and
+# networks, the VPC and the host. Caddy on the host serves kekguild.com and
 # fun-guild.com from 127.0.0.1:3000.
 name: guild
 
@@ -14,35 +12,19 @@ x-sandbox: &sandbox
     - no-new-privileges:true
 
 services:
-  mongo8:
-    <<: *sandbox
-    image: mongo:8.0.38
-    volumes:
-      - mongo8-data:/data/db
-      - mongo8-config:/data/configdb
-    mem_limit: 1g
-    networks:
-      guild:
-        ipv4_address: 172.30.0.11
-    # no ports: only kekbot can reach it
-
   kekbot:
     <<: *sandbox
-    image: kekbot:2.0.0            # built from ~/devel/git/kekbot (Node 26, discord.js 14)
-    depends_on:
-      - mongo8
+    image: kekbot:2.5.2            # built from this repository (docker build -t kekbot:VERSION .)
     env_file:
-      - /opt/guild/kekbot.env      # secrets live here, not in the image
+      - /opt/guild/kekbot.env      # secrets live here, not in the image; names in .env.example
     ports:
       - "127.0.0.1:3000:3000"      # host Caddy only
     mem_limit: 512m
     networks:
       - guild
-    # Docker name lookup between containers does not work under gVisor,
-    # so the database has a fixed address and the bot gets it directly.
-    extra_hosts:
-      - "mongo:172.30.0.11"
     volumes:
+      - kekbot-data:/data          # SQLite database: /data/kekbot.db
+      # Docker name lookup does not work under gVisor; use public resolvers.
       - /opt/guild/resolv.conf:/etc/resolv.conf:ro
 
   teamspeak:
@@ -68,7 +50,4 @@ networks:
         - subnet: 172.30.0.0/24
 
 volumes:
-  mongo-data:
-  mongo-config:
-  mongo8-data:
-  mongo8-config:
+  kekbot-data:

@@ -2,7 +2,7 @@
 
 Discord bot and website (kekguild.com) for the KEK guild: a guild application form
 that visitors fill in after logging in with Discord, posted by the bot as an embed
-in a Discord channel and stored in MongoDB, plus a few admin text commands.
+in a Discord channel and stored in SQLite, plus a few admin text commands.
 
 This is the 2026 port of the 2018 app, with the same behaviour and data on current software:
 
@@ -27,7 +27,9 @@ compiled into the image.
     npm ci && npm run build
     npm start
 
-    docker build -t kekbot:2 .      # the database is /data/kekbot.db: mount a volume at /data
+    docker build -t kekbot:VERSION .      # the database is /data/kekbot.db: mount a volume at /data
+
+`deploy/compose.yaml` is the file the live site runs from (bot and TeamSpeak, under gVisor).
 
 ## Discord setup
 
