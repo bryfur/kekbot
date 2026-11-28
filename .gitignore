@@ -6,5 +6,7 @@ source/config.ts
 .env
 *.log
 test/frontend/out/
-/data/          # the SQLite database when run locally; not web/src/data
-web/src/data/highlights.ts     # generated from highlights.txt by the build
+# the SQLite database when run locally (root only: not web/src/data)
+/data/
+# generated from highlights.txt by the build
+web/src/data/highlights.ts
