@@ -8,6 +8,7 @@
   --sun: #ffd23f;
   --orange: #ff7a1a;
   --ink: #0b0a2a;
+  --accent: 255, 46, 136;      /* the current era's colour as "r, g, b"; set per era by timeline.ts */
   --glass: rgba(14, 12, 48, 0.72);
   --line: rgba(255, 255, 255, 0.16);
   --display: "Orbitron", "Trebuchet MS", sans-serif;
@@ -338,8 +339,9 @@ a:hover {
   display: block;
   font-size: clamp(1.1rem, 3.4vh, 2rem);
   font-weight: 900;
-  color: var(--cyan);
-  text-shadow: 0 0 14px rgba(42, 246, 255, 0.9);
+  color: rgb(var(--accent));
+  text-shadow: 0 0 14px rgba(var(--accent), 0.9);
+  transition: color 0.5s ease, text-shadow 0.5s ease;
 }
 
 .timeline__name {
@@ -400,9 +402,9 @@ a:hover {
 
 .timeline__ticks button:hover,
 .timeline__ticks button.is-current {
-  color: var(--cyan);
-  border-color: var(--cyan);
-  text-shadow: 0 0 10px rgba(42, 246, 255, 0.9);
+  color: rgb(var(--accent));
+  border-color: rgb(var(--accent));
+  text-shadow: 0 0 10px rgba(var(--accent), 0.9);
 }
 
 .timeline__track {
@@ -457,8 +459,8 @@ a:hover {
   line-height: 0.95;
   letter-spacing: 0.02em;
   color: transparent;
-  -webkit-text-stroke: 2px var(--cyan);
-  filter: drop-shadow(0 0 16px rgba(42, 246, 255, 0.7));
+  -webkit-text-stroke: 2px rgb(var(--accent));
+  filter: drop-shadow(0 0 16px rgba(var(--accent), 0.7));
   white-space: nowrap;
 }
 
@@ -509,10 +511,10 @@ a:hover {
   height: 15px;
   margin: -6px 0 0 -7px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 3px var(--pink), 0 0 18px 4px var(--pink);
+  background: var(--ink);
+  box-shadow: 0 0 0 3px rgba(var(--accent), 0.55);
   transform: scale(0);
-  transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.6) 0.1s;
+  transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.6) 0.1s, background 0.3s ease, box-shadow 0.3s ease;
 }
 
 .stop::after {        /* stem from the line to the card */
@@ -520,16 +522,17 @@ a:hover {
   position: absolute;
   left: 21px;
   width: 2px;
-  background: linear-gradient(var(--pink), rgba(255, 46, 136, 0.15));
+  background: linear-gradient(rgb(var(--accent)), rgba(var(--accent), 0.15));
+  opacity: 0.45;
   transform: scaleY(0);
-  transition: transform 0.4s ease 0.2s;
+  transition: transform 0.4s ease 0.2s, opacity 0.3s ease;
 }
 
 .stop--up::after {
   top: calc(57% - 5.5vh);
   height: 5.5vh;
   transform-origin: 50% 100%;
-  background: linear-gradient(rgba(255, 46, 136, 0.15), var(--pink));
+  background: linear-gradient(rgba(var(--accent), 0.15), rgb(var(--accent)));
 }
 
 .stop--down::after {
@@ -546,6 +549,21 @@ a:hover {
   transform: scaleY(1);
 }
 
+/* once the spark has passed a stop, its dot fills and glows */
+.stop.is-lit::before {
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(var(--accent)), 0 0 18px 4px rgb(var(--accent));
+  animation: lit 0.5s ease;
+}
+
+.stop.is-lit::after {
+  opacity: 1;
+}
+
+@keyframes lit {
+  40% { transform: scale(1.9); }
+}
+
 .stop__date {
   position: absolute;
   left: 38px;
@@ -555,8 +573,8 @@ a:hover {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--cyan);
-  text-shadow: 0 0 10px rgba(42, 246, 255, 0.8);
+  color: rgb(var(--accent));
+  text-shadow: 0 0 10px rgba(var(--accent), 0.8);
   opacity: 0;
   transition: opacity 0.5s ease 0.3s;
 }
@@ -578,7 +596,7 @@ a:hover {
   left: 0;
   width: 100%;
   padding: 0;
-  border: 1px solid rgba(255, 46, 136, 0.55);
+  border: 1px solid rgba(var(--accent), 0.55);
   border-radius: 8px;
   overflow: hidden;
   background: var(--glass);
@@ -587,7 +605,7 @@ a:hover {
   text-align: left;
   cursor: pointer;
   backdrop-filter: blur(6px);
-  box-shadow: 0 0 22px rgba(255, 46, 136, 0.28), 0 12px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 22px rgba(var(--accent), 0.28), 0 12px 30px rgba(0, 0, 0, 0.5);
   opacity: 0;
   transition: opacity 0.6s ease 0.15s, transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.15s, box-shadow 0.2s ease, border-color 0.2s ease;
 }
@@ -611,8 +629,8 @@ a:hover {
 .stop.is-in .card:focus-visible {
   z-index: 3;
   transform: scale(1.06);
-  border-color: var(--cyan);
-  box-shadow: 0 0 34px rgba(42, 246, 255, 0.7), 0 16px 40px rgba(0, 0, 0, 0.6);
+  border-color: rgb(var(--accent));
+  box-shadow: 0 0 34px rgba(var(--accent), 0.75), 0 16px 40px rgba(0, 0, 0, 0.6);
 }
 
 .card__thumb {
@@ -644,14 +662,14 @@ a:hover {
   margin: -23px;
   border-radius: 50%;
   background: rgba(11, 10, 42, 0.75) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center / 60% no-repeat;
-  border: 2px solid var(--pink);
-  box-shadow: 0 0 16px var(--pink);
+  border: 2px solid rgb(var(--accent));
+  box-shadow: 0 0 16px rgb(var(--accent));
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .card:hover .card__thumb::after {
   transform: scale(1.15);
-  border-color: var(--cyan);
+  border-color: #fff;
 }
 
 .card__body {
@@ -672,7 +690,7 @@ a:hover {
 .card__by {
   margin: 0.25rem 0 0;
   font-size: 0.74rem;
-  color: var(--pink);
+  color: rgb(var(--accent));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -715,6 +733,39 @@ a:hover {
   50% { opacity: 1; }
   52% { opacity: 0.6; }
   54% { opacity: 1; }
+}
+
+/* the spark: a bright point on the line; stops light up as they pass it */
+.timeline__spark {
+  position: absolute;
+  left: 35%;
+  top: 57%;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  margin: -6px 0 0 -7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 3px #fff, 0 0 28px 10px rgba(var(--accent), 0.9), 0 0 70px 22px rgba(var(--accent), 0.35);
+  pointer-events: none;
+  animation: spark 1.6s ease-in-out infinite;
+  transition: box-shadow 0.5s ease;
+}
+
+.timeline__spark::before {      /* the stretch of line already travelled, glowing behind it */
+  content: "";
+  position: absolute;
+  right: 50%;
+  top: 50%;
+  width: 35vw;
+  height: 3px;
+  margin-top: -1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent), 0.9) 70%, #fff);
+  box-shadow: 0 0 14px rgba(var(--accent), 0.8);
+}
+
+@keyframes spark {
+  50% { transform: scale(1.35); }
 }
 
 .timeline__hint {
@@ -958,6 +1009,129 @@ a:hover {
   line-height: 1;
   cursor: pointer;
   box-shadow: 0 0 16px var(--pink);
+}
+
+/* ---------- effects over the wallpaper ---------- */
+
+.wallpaper-fx {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wallpaper-fx.is-paused * {
+  animation-play-state: paused !important;
+}
+
+/* shooting stars: sky.ts gives each one a place (--sx, --sy), an angle (--sa) and a period (--sd) */
+.star {
+  transform: translate(var(--sx, 600px), var(--sy, 120px)) rotate(var(--sa, 20deg));
+}
+
+.star__streak {
+  opacity: 0;
+  animation: star var(--sd, 8s) linear var(--delay, 2s) infinite;
+}
+
+@keyframes star {
+  0% { opacity: 0; transform: translateX(0) scaleX(0.3); }
+  2% { opacity: 1; }
+  9% { opacity: 1; transform: translateX(520px) scaleX(1); }
+  12%, 100% { opacity: 0; transform: translateX(620px) scaleX(0.4); }
+}
+
+/* a pulse of light running along the road towards the viewer */
+.road-pulse {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 22 978;
+  stroke-dashoffset: 22;
+  animation: road 4.5s linear infinite;
+}
+
+.road-pulse--glow {
+  stroke: #ff5fb5;
+  stroke-width: 18;
+  stroke-dasharray: 46 954;
+  stroke-dashoffset: 34;
+  opacity: 0.45;
+}
+
+@keyframes road {
+  to { stroke-dashoffset: -978; }
+}
+
+/* the neon KEK sign: a band of light crosses it, and now and then it flickers */
+.sign-sweep {
+  animation: sweep 7s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  0%, 55% { transform: translateX(-170px) skewX(-18deg); }
+  75%, 100% { transform: translateX(440px) skewX(-18deg); }
+}
+
+.sign-flicker {
+  opacity: 0;
+  animation: flicker-sign 11s linear infinite;
+}
+
+@keyframes flicker-sign {
+  0%, 40%, 41.6%, 43%, 44.2%, 100% { opacity: 0; }
+  40.6% { opacity: 0.55; }
+  42.4% { opacity: 0.35; }
+  43.6% { opacity: 0.6; }
+}
+
+/* ---------- glitch on the section titles ---------- */
+
+.glitch {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.glitch::before {
+  color: #ff2e4d;
+  animation: glitch-a 6.5s steps(1) infinite;
+}
+
+.glitch::after {
+  color: var(--cyan);
+  animation: glitch-b 6.5s steps(1) infinite;
+}
+
+@keyframes glitch-a {
+  0%, 91%, 100% { opacity: 0; }
+  92% { opacity: 0.85; transform: translate(-5px, 0); clip-path: inset(8% 0 55% 0); }
+  94% { opacity: 0.85; transform: translate(4px, 1px); clip-path: inset(48% 0 12% 0); }
+  96% { opacity: 0.85; transform: translate(-3px, -1px); clip-path: inset(25% 0 38% 0); }
+  97% { opacity: 0; }
+}
+
+@keyframes glitch-b {
+  0%, 91%, 100% { opacity: 0; }
+  92% { opacity: 0.85; transform: translate(5px, 0); clip-path: inset(52% 0 10% 0); }
+  94% { opacity: 0.85; transform: translate(-4px, -1px); clip-path: inset(5% 0 62% 0); }
+  96% { opacity: 0.85; transform: translate(3px, 1px); clip-path: inset(60% 0 5% 0); }
+  97% { opacity: 0; }
 }
 
 /* ---------- small screens ---------- */

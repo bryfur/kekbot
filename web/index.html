@@ -29,6 +29,36 @@
 
 <body>
     <div class="wallpaper" aria-hidden="true"></div>
+    <!-- Effects drawn over the wallpaper, in the picture's own coordinates (3225 x 1350), so they
+         stay on the sign and the road however the picture is scaled. Animated in styles/site.css. -->
+    <svg class="wallpaper-fx" viewBox="0 0 3225 1350" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+            <linearGradient id="streak" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                <stop offset="1" stop-color="#fff" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="sweep" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                <stop offset="0.5" stop-color="#fff" stop-opacity="0.5" />
+                <stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="dim">
+                <stop offset="0.55" stop-color="#0b0a2a" stop-opacity="1" />
+                <stop offset="1" stop-color="#0b0a2a" stop-opacity="0" />
+            </radialGradient>
+            <clipPath id="sign"><rect x="1404" y="804" width="416" height="142" /></clipPath>
+        </defs>
+
+        <g class="star"><rect class="star__streak" width="300" height="3" rx="1.5" fill="url(#streak)" /></g>
+        <g class="star"><rect class="star__streak" width="300" height="3" rx="1.5" fill="url(#streak)" /></g>
+        <g class="star"><rect class="star__streak" width="300" height="3" rx="1.5" fill="url(#streak)" /></g>
+
+        <path class="road-pulse road-pulse--glow" pathLength="1000" d="M 180 900 L 265 884 L 425 883 L 2225 908 L 2425 908 L 2800 925 Q 2960 946 2880 970 L 2720 979 L 2560 987 L 2400 992 L 2240 998 L 2080 1004 L 1920 1011 L 1760 1020 L 1600 1015 L 1440 1043 L 1280 1060 L 1120 1084 L 960 1107 L 800 1144 L 640 1182 L 480 1215 L 320 1260 L 160 1320 L 0 1342" />
+        <path class="road-pulse" pathLength="1000" d="M 180 900 L 265 884 L 425 883 L 2225 908 L 2425 908 L 2800 925 Q 2960 946 2880 970 L 2720 979 L 2560 987 L 2400 992 L 2240 998 L 2080 1004 L 1920 1011 L 1760 1020 L 1600 1015 L 1440 1043 L 1280 1060 L 1120 1084 L 960 1107 L 800 1144 L 640 1182 L 480 1215 L 320 1260 L 160 1320 L 0 1342" />
+
+        <ellipse class="sign-flicker" cx="1612" cy="875" rx="270" ry="110" fill="url(#dim)" />
+        <g clip-path="url(#sign)"><rect class="sign-sweep" x="1404" y="790" width="150" height="170" fill="url(#sweep)" /></g>
+    </svg>
     <div class="scanlines" aria-hidden="true"></div>
 
     <nav class="nav" aria-label="Sections">
@@ -52,7 +82,7 @@
                 <div class="timeline__grid" aria-hidden="true"></div>
 
                 <header class="timeline__hud">
-                    <h2 class="neon-title">History</h2>
+                    <h2 class="neon-title glitch" data-text="History">History</h2>
                     <p class="timeline__era" aria-live="polite">
                         <span class="timeline__years" id="era-years"></span>
                         <span class="timeline__name" id="era-name"></span>
@@ -64,13 +94,14 @@
                 </header>
 
                 <div class="timeline__track" id="timeline-track"></div>
+                <div class="timeline__spark" aria-hidden="true"></div>
 
                 <p class="timeline__hint" id="timeline-hint">Scroll <span>&rarr;</span></p>
             </div>
         </section>
 
         <section class="apply" id="apply">
-            <h2 class="neon-title reveal">Join KEK</h2>
+            <h2 class="neon-title glitch reveal" data-text="Join KEK">Join KEK</h2>
             <p class="apply__lead reveal">Log in with Discord, fill this in, and we will find you in game.</p>
 
             <div class="panel reveal">

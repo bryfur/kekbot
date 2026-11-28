@@ -7,12 +7,14 @@ import "./styles/site.css";
 import { startForm } from "./form.js";
 import { startPlayer } from "./player.js";
 import { startReveal } from "./reveal.js";
+import { startSky } from "./sky.js";
 import { startTimeline } from "./timeline.js";
 
 function start(): void {
     startTimeline();
     startPlayer();
     startReveal();
+    startSky();
     void startForm();
 }
 
