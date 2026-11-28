@@ -7,7 +7,8 @@ const eras = [];
 for (const raw of readFileSync("web/src/data/highlights.txt", "utf8").split("\n")) {
     const line = raw.trim();
     if (!line || (line.startsWith("#") && !line.startsWith("##"))) continue;
-    const parts = line.replace(/^##\s*/, "").split(" | ").map(part => part.trim());
+    // a trailing "|" with nothing after it (an era without a subtitle) is not part of the name
+    const parts = line.replace(/^##\s*/, "").replace(/\s*\|\s*$/, "").split(" | ").map(part => part.trim());
     if (line.startsWith("##")) {
         eras.push({ years: parts[0], name: parts[1], subtitle: parts[2] ?? "", videos: [] });
         continue;
