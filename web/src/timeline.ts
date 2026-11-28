@@ -9,7 +9,6 @@ import { openPlayer } from "./player.js";
 
 // Each era has its own accent colour (as "r, g, b"), used for its cards, dots and title.
 const accents = ["255, 46, 136", "42, 246, 255", "160, 107, 255", "255, 210, 63"];
-const sparkAt = 0.35;       // the spark sits at 35 % of the screen width (see .timeline__spark)
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
@@ -109,7 +108,6 @@ export function startTimeline(): void {
     const shown: (boolean | undefined)[] = [];
     const far: (boolean | undefined)[] = [];
     const cullable = revealable.map(node => node.classList.contains("stop"));
-    const lit: (boolean | undefined)[] = [];
 
     const measure = () => {
         for (const node of revealable) {
@@ -139,7 +137,6 @@ export function startTimeline(): void {
 
         const edge = x + screen * 0.9;                              // items left of this have appeared
         const nearFrom = x - screen * 1.5, nearTo = x + screen * 2.5;   // items outside this are not rendered at all
-        const sparkX = x + screen * sparkAt;
         for (let i = 0; i < revealable.length; i++) {
             // Only video stops are skipped: they have a fixed width. An era panel is as wide as its
             // text, and an element that is not rendered counts as empty, so it would collapse.
@@ -153,18 +150,12 @@ export function startTimeline(): void {
                 shown[i] = isIn;
                 revealable[i].classList.toggle("is-in", isIn);
             }
-            // A stop lights up once its dot has passed the spark.
-            const isLit = cullable[i] && lefts[i] + 22 <= sparkX;
-            if (isLit !== lit[i]) {
-                lit[i] = isLit;
-                revealable[i].classList.toggle("is-lit", isLit);
-            }
         }
 
         // The era whose panel has passed the left third of the screen is the current one.
         let now = 0;
         for (let i = 0; i < eraLefts.length; i++) {
-            if (eraLefts[i] <= sparkX) {
+            if (eraLefts[i] <= x + screen * 0.35) {
                 now = i;
             }
         }
