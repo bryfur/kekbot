@@ -480,15 +480,6 @@ a:hover {
   color: rgba(255, 255, 255, 0.75);
 }
 
-.era__count {
-  margin-top: 0.8rem;
-  font-family: var(--display);
-  font-size: 0.68rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--pink);
-}
-
 /* one video: a card above or below the line, tied to it by a stem and a dot */
 .stop {
   position: relative;

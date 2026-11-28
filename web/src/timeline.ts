@@ -62,7 +62,6 @@ export function startTimeline(): void {
         if (era.subtitle) {
             panel.append(el("p", "era__sub", era.subtitle));
         }
-        panel.append(el("div", "era__count", `${era.videos.length} videos`));
         track.append(panel);
         eraPanels.push(panel);
         revealable.push(panel);
