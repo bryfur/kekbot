@@ -66,8 +66,9 @@ export function startTimeline(): void {
         eraPanels.push(panel);
         revealable.push(panel);
 
-        for (const video of era.videos) {
-            const stop = el("div", `stop ${index++ % 2 ? "stop--down" : "stop--up"}`);
+        for (const [n, video] of era.videos.entries()) {
+            const last = n === era.videos.length - 1 ? " stop--last" : "";
+            const stop = el("div", `stop ${index++ % 2 ? "stop--down" : "stop--up"}${last}`);
             stop.append(el("span", "stop__date", video.date), card(video));
             track.append(stop);
             revealable.push(stop);

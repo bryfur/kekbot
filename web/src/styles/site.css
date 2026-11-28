@@ -432,8 +432,9 @@ a:hover {
 .era {
   position: relative;
   flex: none;
-  width: clamp(280px, 44vw, 560px);
-  margin-right: 3rem;
+  width: max-content;         /* as wide as its text, so the years never run into a card */
+  max-width: 92vw;
+  margin: 0 4rem 0 5rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -452,7 +453,7 @@ a:hover {
 .era__years {
   font-family: var(--display);
   font-weight: 900;
-  font-size: clamp(2.6rem, 11vh, 6.5rem);
+  font-size: clamp(2.2rem, min(11vh, 11vw), 6.5rem);
   line-height: 0.95;
   letter-spacing: 0.02em;
   color: transparent;
@@ -488,6 +489,8 @@ a:hover {
   margin-right: calc(var(--card) * -0.4);     /* neighbours sit on opposite sides, so they may overlap sideways */
 }
 
+/* the last video of an era does not tuck under its neighbour: that is the next era's title */
+.stop--last,
 .stop:last-child {
   margin-right: 0;
 }
