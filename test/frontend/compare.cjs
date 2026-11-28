@@ -25,8 +25,13 @@ function serve(root) {
     await page.route('**/api/application/submit', r => { puts.push(['submit', r.request().postDataJSON()]); r.fulfill({ json: { ...r.request().postDataJSON(), submitted: true, saved: false } }); });
     await page.route('**youtube.com/**', r => r.abort());
     await page.goto(base + '/', { waitUntil: 'networkidle' });
-    if (mode === 'loggedin') await page.reload({ waitUntil: 'networkidle' });   // Session cookies are read at startup
+    // First load after logging in, before any refresh: the form must already be usable.
+    const first = page.locator('[ng-model="formData.gw2name"]').first();
+    const firstLoad = { formDisabled: await first.isDisabled().catch(() => 'n/a'), gw2name: await first.inputValue().catch(() => 'n/a'),
+                        loginPrompt: await page.locator('text=Please login with Discord to apply.').count() };
+    if (mode === 'loggedin') await page.reload({ waitUntil: 'networkidle' });   // also check a normal reload
     const r = { angular: await page.evaluate(() => window.angular && angular.version.full), jquery: await page.evaluate(() => window.jQuery && jQuery.fn.jquery) };
+    r.firstLoad = firstLoad;
     r.homeText = (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 90);
     r.navLinks = await page.locator('a[ui-sref], a[href^="#/"]').count();
     await page.screenshot({ path: `${outdir}/${label}-${mode}-home.png` });

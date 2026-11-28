@@ -49,7 +49,7 @@ kekguild.config(function ($stateProvider, $urlRouterProvider, $locationProvider)
     });
 });
 
-kekguild.controller('MainController', function ($scope, $http, Session) {
+kekguild.controller('MainController', function ($scope, $rootScope, $http, Session, AUTH_EVENTS) {
     $scope.currentUser = null;
 
     $http({ method: 'GET', url: '/api/discordauth/user' }).
@@ -58,8 +58,11 @@ kekguild.controller('MainController', function ($scope, $http, Session) {
                 Session.create(response.data.id, response.data.username, response.data.discriminator);
                 $scope.currentUser = response.data;
                 $scope.username = response.data.username;
+                // The form is on this page and was set up before this answer arrived.
+                $rootScope.$broadcast(AUTH_EVENTS.loginSuccess);
             }else {
                 Session.destroy();
+                $rootScope.$broadcast(AUTH_EVENTS.notAuthenticated);
             }
         }, function (response) {
         });
@@ -71,14 +74,20 @@ kekguild.controller('CollapseController', function ($scope) {
   $scope.isCollapsedHorizontal = false;
 });
 
-kekguild.controller('FormController', function ($scope, $http, Session) {
+kekguild.controller('FormController', function ($scope, $http, Session, AUTH_EVENTS) {
     $scope.formData = {};
-    $scope.formData.id = Session.userId;
     $scope.submitsuccess = false;
     $scope.savesuccess = false;
 
+    var loadedFor;      // the user id the form was last set up for
+    function init() {
+    if (loadedFor === (Session.userId || null)) return;
+    loadedFor = Session.userId || null;
+    $scope.formData.id = Session.userId;
+
     if(Session.userId) {
         $scope.login = false;
+        $scope.disableform = false;
         // when landing on the page, try to get users saved form
         $http.get('/api/application/get', { params: { id: Session.userId } }
             ).then(function (result) {
@@ -109,6 +118,11 @@ kekguild.controller('FormController', function ($scope, $http, Session) {
         $scope.disableform = true;
         $scope.login = true;
     }
+    }
+    init();
+    // Set the form up again once the login state is known (see MainController).
+    $scope.$on(AUTH_EVENTS.loginSuccess, init);
+    $scope.$on(AUTH_EVENTS.notAuthenticated, init);
 
     $scope.submit = function () {
         $scope.formData.id = Session.userId;
