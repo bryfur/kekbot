@@ -24,9 +24,13 @@ function card(video: Video): HTMLElement {
     const thumb = el("div", "card__thumb");
     if (video.id) {
         const image = el("img", "");
-        image.src = `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
+        // Our own copy (scripts/fetch-thumbs.mjs); YouTube's if we do not have one.
+        image.src = `/thumbs/${video.id}.webp`;
+        image.addEventListener("error", () => {
+            image.src = `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
+        }, { once: true });
         image.alt = "";
-        image.width = 320;      // mqdefault thumbnails are 320 x 180
+        image.width = 320;      // 16:9 either way
         image.height = 180;
         image.loading = "lazy";
         image.decoding = "async";

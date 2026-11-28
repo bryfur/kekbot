@@ -18,6 +18,8 @@ The site in `web/` is plain HTML, CSS and TypeScript built with Vite: no framewo
 (fonts are bundled; only YouTube thumbnails and the player come from outside). It has three
 sections: the landing, a highlights timeline that moves sideways as you scroll, and the
 application form. To add a video, add a line to `web/src/data/highlights.txt`.
+Then run `npm run thumbs` to store its thumbnail in `web/public/thumbs` (without that the page
+uses YouTube's).
 
 ## Run
 

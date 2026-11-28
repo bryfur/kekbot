@@ -50,6 +50,8 @@ export function Start(client: Client, store: Store): Server {
     app.use(express.json({ limit: "100kb" }));
     // Vite puts a content hash in the names under /assets, so those never change.
     app.use("/assets", express.static(path.join(webDir, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
+    // Video thumbnails; a missing one must be a 404 so the page falls back to YouTube's.
+    app.use("/thumbs", express.static(path.join(webDir, "thumbs"), { maxAge: "30d", fallthrough: false }));
     app.use(express.static(webDir));
 
     app.use(cookieSession({
