@@ -20,7 +20,11 @@ function structuredData(): Plugin {
                     {
                         "@type": "Organization", "@id": `${site}/#guild`, name: "KEK", alternateName: ["KEKW", "KEK Guild"],
                         url: `${site}/`, logo: `${site}/icons/android-icon-192x192.png`, foundingDate: "2015",
-                        description: "A Guild Wars 2 World vs World guild.",
+                        description: "KEK is a North American World vs. World (WvW) fight guild in Guild Wars 2, founded in 2015. " +
+                            "The guild plays for fights over points per tick: tight movement, open-field battles and taking down " +
+                            "much larger enemy groups. KEK competed in North American GvG (Guild vs. Guild) through its major eras " +
+                            "and was regularly counted among the top fight guilds.",
+                        keywords: "Guild Wars 2, WvW, World vs World, GvG, fight guild, North America",
                     },
                     { "@type": "WebSite", "@id": `${site}/#site`, url: `${site}/`, name: "KEK Guild", publisher: { "@id": `${site}/#guild` } },
                     {
