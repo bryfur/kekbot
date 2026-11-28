@@ -27,148 +27,116 @@
     <script type="module" src="/src/main.ts"></script>
 </head>
 
-<!-- The data-aos-* values on <body> are the page-wide animation defaults (see styles/reveal.css). -->
-<body data-aos-easing="ease-out-back" data-aos-duration="1000" data-aos-delay="0">
+<body>
+    <div class="wallpaper" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
 
-    <div class="backgrounds">
-        <div class="background" data-aos="fade-in" data-aos-duration="1500"></div>
-    </div>
+    <nav class="nav" aria-label="Sections">
+        <a href="#top" class="nav__brand">KEK</a>
+        <a href="#highlights">Highlights</a>
+        <a href="#apply" class="nav__cta">Apply</a>
+    </nav>
 
-    <header class="hero">
-        <span class="hero__scroll" data-aos="fade-up" data-aos-easing="ease" data-aos-delay="800">
-            Scroll down <br>
-            <i class="chevron bottom"></i>
-        </span>
+    <header class="hero" id="top">
+        <a class="hero__scroll" href="#highlights">
+            Scroll down
+            <i class="chevron"></i>
+        </a>
     </header>
 
     <main>
-        <div data-aos="fade-in">
-            <section class="section">
-                <div class="container">
-                    <h2 class="section-title">Highlights</h2>
-                </div>
-            </section>
-        </div>
+        <!-- Pinned while the visitor scrolls: vertical scrolling moves the track sideways (src/timeline.ts). -->
+        <section class="timeline" id="highlights" aria-label="Highlights timeline">
+            <div class="timeline__pin">
+                <div class="timeline__sky" aria-hidden="true"></div>
+                <div class="timeline__grid" aria-hidden="true"></div>
 
-        <div data-aos="fade-down">
-            <div class="container">
-                <div class="video video--left">
-                    <div class="panel-body">
-                        <div class="embed-responsive embed-responsive-16by9">
-                            <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/oqsXYa-5Xrg"
-                                title="KEK highlight video 1" allowfullscreen></iframe>
-                        </div>
+                <header class="timeline__hud">
+                    <h2 class="neon-title">Highlights</h2>
+                    <p class="timeline__era" aria-live="polite">
+                        <span class="timeline__years" id="era-years"></span>
+                        <span class="timeline__name" id="era-name"></span>
+                    </p>
+                    <div class="timeline__progress">
+                        <div class="timeline__bar"><span id="timeline-fill"></span></div>
+                        <div class="timeline__ticks" id="era-ticks"></div>
                     </div>
-                </div>
-            </div>
-        </div>
+                </header>
 
-        <div data-aos="fade-up">
-            <div class="container">
-                <div class="video video--right">
-                    <div class="panel-body">
-                        <div class="embed-responsive embed-responsive-16by9">
-                            <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/oMmHl40Le94"
-                                title="KEK highlight video 2" allowfullscreen></iframe>
-                        </div>
+                <div class="timeline__track" id="timeline-track"></div>
+
+                <p class="timeline__hint" id="timeline-hint">Scroll <span>&rarr;</span></p>
+            </div>
+        </section>
+
+        <section class="apply" id="apply">
+            <h2 class="neon-title reveal">Join KEK</h2>
+            <p class="apply__lead reveal">We raid Sun / Mon / Weds at 9:30 EST. Log in with Discord, fill this in, and we will find you in game.</p>
+
+            <div class="panel reveal">
+                <p class="panel__user" id="user-chip" hidden>Logged in as <strong id="user-name"></strong> &middot; <a href="/api/discordauth/logout">log out</a></p>
+
+                <div class="panel__login" id="login-button" hidden>
+                    <a href="/api/discordauth/login" class="button button--discord">Login with Discord</a>
+                </div>
+                <div class="notice notice--danger" role="alert" id="notice-login" hidden>Please login with Discord to apply.</div>
+                <div class="notice notice--success" role="alert" id="notice-accepted" hidden>Congratulations! You are a member of KEK.</div>
+                <div class="notice notice--warning" role="alert" id="notice-edited" hidden>Edits to your application were saved. Press submit to apply edits.</div>
+                <div class="notice notice--info" role="alert" id="notice-saved" hidden>Your application was saved. Press submit to apply.</div>
+                <div class="notice notice--info" role="alert" id="notice-submitted" hidden>Well done! Your application was submitted. You will be contacted in-game or on Discord.</div>
+
+                <form id="application-form" class="form">
+                    <label class="field">
+                        <span>What is your name and your GW2 ingame name (Example.1234)?</span>
+                        <input type="text" name="gw2name" maxlength="1024" autocomplete="off" disabled>
+                    </label>
+                    <label class="field">
+                        <span>We raid Sun/Mon/Weds 9:30 EST, are you available all these times?</span>
+                        <input type="text" name="attendance" maxlength="1024" autocomplete="off" disabled>
+                    </label>
+                    <label class="field">
+                        <span>Will you actively use your mic to contribute to the guild during raids and other times?</span>
+                        <input type="text" name="mic" maxlength="1024" autocomplete="off" disabled>
+                    </label>
+                    <label class="field">
+                        <span>What is/are your main classes?</span>
+                        <input type="text" name="class" maxlength="1024" autocomplete="off" disabled>
+                    </label>
+                    <label class="field field--wide">
+                        <span>What is your prior experience in WvW guilds?</span>
+                        <textarea rows="4" name="experience" maxlength="1024" disabled></textarea>
+                    </label>
+                    <label class="field field--wide">
+                        <span>Show us the build you are currently running in WvW. Fill out this editor
+                            (<a href="http://en.gw2skills.net/editor/" target="_blank" rel="noopener">gw2skills.net/editor</a>)
+                            and link the gear / traits you are currently using below.</span>
+                        <textarea rows="4" name="build" maxlength="1024" disabled></textarea>
+                    </label>
+                    <label class="field field--wide">
+                        <span>Do you have footage/can you record?</span>
+                        <textarea rows="3" name="record" maxlength="1024" disabled></textarea>
+                    </label>
+                    <label class="field field--wide">
+                        <span>What's your capacity right now?</span>
+                        <input type="text" name="capacity" maxlength="1024" autocomplete="off" disabled>
+                    </label>
+                    <div class="form__actions">
+                        <button type="submit" class="button button--ghost" name="action" value="save" disabled>Save</button>
+                        <button type="submit" class="button" name="action" value="submit" disabled>Submit</button>
                     </div>
-                </div>
+                </form>
             </div>
-        </div>
-
-        <div data-aos="fade-right">
-            <div class="container">
-                <div class="video video--left">
-                    <div class="panel-body">
-                        <div class="embed-responsive embed-responsive-16by9">
-                            <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/Evdhc0HMGlg"
-                                title="KEK highlight video 3" allowfullscreen></iframe>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div data-aos="fade-left">
-            <div class="container">
-                <div class="video video--right">
-                    <div class="panel-body">
-                        <div class="embed-responsive embed-responsive-16by9">
-                            <iframe class="embed-responsive-item" src="https://www.youtube.com/embed/BUylCVhayPY"
-                                title="KEK highlight video 4" allowfullscreen></iframe>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div data-aos="fade-in">
-            <section class="section">
-                <div class="container">
-                    <h2 class="section-title">Application</h2>
-                </div>
-            </section>
-        </div>
-
-        <div id="app" data-aos="zoom-in" data-aos-duration="1000">
-            <div class="container">
-                <div>
-                    <div class="text-center" id="login-button" hidden><a href="/api/discordauth/login"
-                            class="btn btn-primary btn-lg" role="button">Login
-                            With Discord</a><br><br></div>
-                    <div class="alert alert-danger" role="alert" id="notice-login" hidden>Please login with Discord to apply.</div>
-                    <div class="alert alert-success" role="alert" id="notice-accepted" hidden>Congratulations! You are a member of
-                        KEK.</div>
-                    <div class="alert alert-warning" role="alert" id="notice-edited" hidden>Edits to you application were saved.
-                        Press
-                        submit
-                        to apply edits.</div>
-                    <div class="alert alert-info" role="alert" id="notice-saved" hidden>Your application was saved. Press submit to
-                        apply.</div>
-                    <div class="alert alert-info" role="alert" id="notice-submitted" hidden>Well done! Your application was submitted.
-                        You
-                        will be contact in-game or on discord.</div>
-                    <div id="recruitment-form" class="row">
-                        <div class="col-sm-8 col-sm-offset-2">
-                            <form id="application-form">
-                                <div class="form-group applicat">
-                                    <div class="bold" id="q-gw2name">What is your name and your GW2 ingame name (Example.1234)?</div>
-                                    <input type="text" class="form-control input-lg text-left" id="gw2name" aria-labelledby="q-gw2name" name="gw2name" maxlength="1024" disabled>
-                                    <div class="bold" id="q-attendance">We raid Sun/Mon/Weds 9:30 EST, are you available all these times?</div>
-                                    <input type="text" class="form-control input-lg text-left" id="attendance" aria-labelledby="q-attendance" name="attendance" maxlength="1024" disabled>
-                                    <div class="bold" id="q-mic">Will you actively use your mic to contribute to the guild during
-                                        raids and other times?</div>
-                                    <input type="text" class="form-control input-lg text-left" id="mic" aria-labelledby="q-mic" name="mic" maxlength="1024" disabled>
-                                    <div class="bold" id="q-class">What is/are your main classes?</div>
-                                    <input type="text" class="form-control input-lg text-left" id="class" aria-labelledby="q-class" name="class" maxlength="1024" disabled>
-                                    <div class="bold" id="q-experience">What is your prior experience in wvw guilds?</div>
-                                    <textarea class="form-control input-lg text-left" rows="4" cols="50" id="experience" aria-labelledby="q-experience" name="experience" maxlength="1024" disabled></textarea>
-                                    <div class="bold" id="q-build">Show us the build you are currently running in WvW. Fill out this
-                                        editor (<a href="http://en.gw2skills.net/editor/">http://en.gw2skills.net/editor/</a>)
-                                        and link the gear / traits you are currently using below.</div>
-                                    <textarea class="form-control input-lg text-left" rows="4" cols="50" id="build" aria-labelledby="q-build" name="build" maxlength="1024" disabled></textarea>
-                                    <div class="bold" id="q-record">Do you have footage/can you record?</div>
-                                    <textarea class="form-control input-lg text-left" rows="4" cols="50" id="record" aria-labelledby="q-record" name="record" maxlength="1024" disabled></textarea>
-                                    <div class="bold" id="q-capacity">What's your capacity right now?</div>
-                                    <input type="text" class="form-control input-lg text-left" id="capacity" aria-labelledby="q-capacity" name="capacity" maxlength="1024" disabled>
-                                </div>
-                                <div class="text-center">
-                                    <button type="submit" class="btn btn-primary btn-lg" name="action" value="save" disabled>Save</button>
-                                    <button type="submit" class="btn btn-primary btn-lg" name="action" value="submit" disabled>Submit</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </section>
     </main>
 
-    <footer>
-        <br><br>
-        <br><br>
-    </footer>
+    <footer class="footer">KEK &middot; Guild Wars 2 &middot; since 2015</footer>
 
+    <!-- Plays a highlight without leaving the page. -->
+    <dialog class="player" id="player" aria-label="Video player">
+        <button type="button" class="player__close" id="player-close" aria-label="Close">&times;</button>
+        <div class="player__frame" id="player-frame"></div>
+        <p class="player__caption" id="player-caption"></p>
+    </dialog>
 </body>
 
 </html>

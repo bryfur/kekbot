@@ -1,6 +1,6 @@
 {
   "name": "kekbot",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,7 @@
   "scripts": {
     "build": "npm run build:server && npm run build:web",
     "build:server": "tsc",
-    "build:web": "tsc -p web && vite build",
+    "build:web": "node scripts/build-highlights.mjs && tsc -p web && vite build",
     "dev:web": "vite",
     "start": "node dist/KEKBot.js",
     "test": "node --test test/",
@@ -28,6 +28,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "@biomejs/biome": "^2.6.9",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "@fontsource/orbitron": "^5",
+    "@fontsource/exo-2": "^5"
   }
 }

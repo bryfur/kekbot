@@ -14,8 +14,10 @@ This is the 2026 port of the 2018 app, with the same behaviour and data on curre
 | Express | 4 | 5 |
 | TypeScript | 2.5 | 7 (strict) |
 
-The site in `web/` is plain HTML, CSS and TypeScript built with Vite: no framework and no CDNs.
-It keeps the 2018 look by using the same CSS rules (a subset of Bootstrap 3 and of AOS, both vendored).
+The site in `web/` is plain HTML, CSS and TypeScript built with Vite: no framework and no CDNs
+(fonts are bundled; only YouTube thumbnails and the player come from outside). It has three
+sections: the landing, a highlights timeline that moves sideways as you scroll, and the
+application form. To add a video, add a line to `web/src/data/highlights.txt`.
 
 ## Run
 
@@ -52,7 +54,7 @@ polls do not; it logs a warning saying so.
     npm test
 
 The tests use an in-memory database and stand-ins for Discord; nothing is posted.
-`test/frontend/run.sh visual.cjs <old site> dist/web <out>` compares two builds of the site pixel by pixel.
+`test/frontend/run.sh shots.cjs dist/web <out>` takes screenshots of the built site in headless Chromium.
 
 ## Changes from the 2018 behaviour
 

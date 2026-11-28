@@ -55,6 +55,8 @@ export async function startForm(): Promise<void> {
     }
     const account = user.discriminator && user.discriminator !== "0"
         ? `${user.username}#${user.discriminator}` : user.username;
+    element("user-name").textContent = account;
+    element("user-chip").hidden = false;
 
     // Fill the form with what the visitor saved earlier.
     try {

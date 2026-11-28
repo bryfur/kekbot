@@ -13,10 +13,12 @@ import type { Store } from "./store.js";
 // The site is built by Vite into dist/web (see web/ and vite.config.ts).
 const webDir = path.resolve(process.env.WEB_DIR ?? "dist/web");
 
-// Everything the page loads comes from this site, except the YouTube embeds.
+// Everything the page loads comes from this site, except the YouTube
+// thumbnails and the YouTube player.
 const contentSecurityPolicy = [
     "default-src 'self'",
-    "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
+    "img-src 'self' data: https://i.ytimg.com",
+    "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
