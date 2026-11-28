@@ -39,14 +39,13 @@
             </linearGradient>
             <linearGradient id="sweep" x1="0" x2="1" y1="0" y2="0">
                 <stop offset="0" stop-color="#fff" stop-opacity="0" />
-                <stop offset="0.5" stop-color="#fff" stop-opacity="0.5" />
+                <stop offset="0.5" stop-color="#fff" stop-opacity="0.85" />
                 <stop offset="1" stop-color="#fff" stop-opacity="0" />
             </linearGradient>
-            <radialGradient id="dim">
-                <stop offset="0.55" stop-color="#0b0a2a" stop-opacity="1" />
-                <stop offset="1" stop-color="#0b0a2a" stop-opacity="0" />
-            </radialGradient>
-            <clipPath id="sign"><rect x="1404" y="804" width="416" height="142" /></clipPath>
+            <!-- the neon of the sign, taken from the picture: effects on the sign show only on the neon -->
+            <mask id="sign" maskUnits="userSpaceOnUse" x="1384" y="784" width="456" height="182">
+                <image href="/sign-mask.png" x="1384" y="784" width="456" height="182" />
+            </mask>
         </defs>
 
         <g class="star"><rect class="star__streak" width="300" height="3" rx="1.5" fill="url(#streak)" /></g>
@@ -61,8 +60,10 @@
             <path class="road-glow__far" d="M 2910 957.5 L 2890 949.2 L 2850 946.5 L 2810 943.3 L 2770 941.1 L 2730 938.9 L 2690 936.9 L 2650 935.3 L 2610 934 L 2570 932.7 L 2530 931.6 L 2490 930.8 L 2450 930.1 L 2410 929.6 L 2370 929.1 L 2330 928.8 L 2290 928.3 L 2250 928 L 2210 928 L 2170 927.7 L 2130 927.1 L 2090 927 L 2050 927 L 2010 927 L 1970 927 L 1930 927 L 1890 927 L 1850 927 M 1370 928.1 L 1330 928 L 1290 928 L 1250 928 L 1210 928.2 L 1170 928.7 L 1130 929 L 1090 929 L 1050 929 L 1010 929 L 970 929 L 930 929 L 890 929 L 850 929 L 810 929 L 770 929 L 730 928.6 L 690 928.1 L 650 928 L 610 928 L 570 927.7 L 530 927.1 L 490 926.8 L 450 926.3 L 410 925.6 L 370 924.6 L 330 923.5 L 290 922 L 250 920.1 L 210 917.9" />
         </g>
 
-        <ellipse class="sign-flicker" cx="1612" cy="875" rx="270" ry="110" fill="url(#dim)" />
-        <g clip-path="url(#sign)"><rect class="sign-sweep" x="1404" y="790" width="150" height="170" fill="url(#sweep)" /></g>
+        <g mask="url(#sign)">
+            <rect class="sign-flicker" x="1384" y="784" width="456" height="182" fill="#0b0a2a" />
+            <rect class="sign-sweep" x="1384" y="774" width="170" height="202" fill="url(#sweep)" />
+        </g>
     </svg>
     <div class="scanlines" aria-hidden="true"></div>
 

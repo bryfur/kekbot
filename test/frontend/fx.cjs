@@ -20,6 +20,12 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
     await page.addStyleTag({ content: ".road-glow { animation: none !important; opacity: 1 !important }" });
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(out, "fx-glow-full.png") });
+    // the band of light held halfway across the sign, and the flicker at its darkest
+    await page.addStyleTag({ content: ".sign-sweep { animation: none !important; opacity: 1 !important; transform: translateX(150px) skewX(-18deg) !important }" });
+    await page.screenshot({ path: path.join(out, "fx-sign-sweep.png"), clip: { x: 700, y: 420, width: 520, height: 200 } });
+    await page.addStyleTag({ content: ".sign-sweep { opacity: 0 !important } .sign-flicker { animation: none !important; opacity: 0.65 !important }" });
+    await page.screenshot({ path: path.join(out, "fx-sign-flicker.png"), clip: { x: 700, y: 420, width: 520, height: 200 } });
+    await page.addStyleTag({ content: ".sign-flicker { opacity: 0 !important }" });
     await page.addStyleTag({ content: ".road-glow path { stroke: #00ff3c !important; stroke-width: 3 !important; stroke-opacity: 1 !important } .hero__scroll, .nav { display: none !important }" });
     await page.screenshot({ path: path.join(out, "fx-road-line.png"), clip: { x: 0, y: 480, width: 1920, height: 324 } });
     await browser.close(); server.close();

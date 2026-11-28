@@ -1009,9 +1009,9 @@ a:hover {
 
 /* three stretches, because the line is thick up close and thin far away; each is drawn as a wide
    faint stroke: the picture's own line stays the bright core */
-.road-glow__near { stroke-width: 64; stroke-opacity: 0.16; }
-.road-glow__mid { stroke-width: 34; stroke-opacity: 0.16; }
-.road-glow__far { stroke-width: 14; stroke-opacity: 0.2; }
+.road-glow__near { stroke-width: 34; stroke-opacity: 0.15; }
+.road-glow__mid { stroke-width: 24; stroke-opacity: 0.16; }
+.road-glow__far { stroke-width: 12; stroke-opacity: 0.2; }
 
 @keyframes road-glow {
   from { opacity: 0.15; }
@@ -1028,10 +1028,10 @@ a:hover {
 
 /* crosses from left of the sign to right of it in the middle of the cycle, then waits out of sight */
 @keyframes sweep {
-  0%, 40% { opacity: 0; transform: translateX(-210px) skewX(-18deg); }
+  0%, 40% { opacity: 0; transform: translateX(-230px) skewX(-18deg); }
   44% { opacity: 1; }
   62% { opacity: 1; }
-  66%, 100% { opacity: 0; transform: translateX(480px) skewX(-18deg); }
+  66%, 100% { opacity: 0; transform: translateX(520px) skewX(-18deg); }
 }
 
 .sign-flicker {
@@ -1041,9 +1041,9 @@ a:hover {
 
 @keyframes flicker-sign {
   0%, 40%, 41.6%, 43%, 44.2%, 100% { opacity: 0; }
-  40.6% { opacity: 0.4; }
-  42.4% { opacity: 0.25; }
-  43.6% { opacity: 0.45; }
+  40.6% { opacity: 0.6; }
+  42.4% { opacity: 0.35; }
+  43.6% { opacity: 0.65; }
 }
 
 /* ---------- glitch on the section titles ---------- */
