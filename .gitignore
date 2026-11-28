@@ -5,3 +5,4 @@ config.js
 source/config.ts
 .env
 *.log
+test/frontend/out/

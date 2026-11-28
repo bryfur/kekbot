@@ -14,7 +14,9 @@ This is the 2026 port of the 2018 app, with the same behaviour and data on curre
 | Express | 4 | 5 |
 | TypeScript | 2.5 | 7 (strict) |
 
-The static site in `public/` is unchanged (AngularJS 1.6 from CDNs).
+The static site in `public/` keeps its code; its CDN libraries are on the last releases of their lines
+(AngularJS 1.8.3, jQuery 3.7.1, Bootstrap 3.4.1, ui-router 0.4.3, ui-bootstrap 2.5.6, AOS 2.3.4).
+`test/frontend/compare.cjs` loads two copies of the site in headless Chromium and prints what each does.
 
 ## Run
 
