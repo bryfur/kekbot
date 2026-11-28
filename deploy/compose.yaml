@@ -10,6 +10,12 @@ x-sandbox: &sandbox
   restart: unless-stopped
   security_opt:
     - no-new-privileges:true
+  # Container output is kept in files Docker rotates: at most 3 x 10 MB each.
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
 
 services:
   kekbot:
