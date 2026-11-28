@@ -1102,12 +1102,33 @@ a:hover {
   .nav { gap: 1rem; font-size: 0.68rem; }
   .form { grid-template-columns: 1fr; }
   .form__actions { flex-direction: column; }
-  .timeline__hud { grid-template-columns: 1fr; }
-  .timeline__era { justify-self: start; text-align: left; }
   .timeline__ticks button { font-size: 0.6rem; }
   .tick__long { display: none; }
   .tick__short { display: inline; }
   .player__close { top: 0.4rem; right: 0.4rem; }
+
+  /* the bar gets a solid top so page text scrolling under it stays out of the links */
+  .nav { background: linear-gradient(180deg, rgba(8, 6, 32, 0.96) 62%, rgba(8, 6, 32, 0)); padding-bottom: 1.3rem; }
+
+  /* timeline heading: title and years share a row, the era's name gets one line under them */
+  .timeline__hud { top: 3.5rem; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.15rem 1rem; }
+  .timeline__hud .neon-title { font-size: 1.25rem; }
+  .timeline__era { display: contents; }
+  .timeline__years { justify-self: end; font-size: 1.05rem; white-space: nowrap; }
+  .timeline__name { grid-column: 1 / -1; text-align: left; font-size: 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 0.35rem; }
+
+  /* cards as wide as the screen and the space above the line allow */
+  :root { --card: clamp(180px, min(72vw, 33vh), 320px); }
+  .timeline__track { padding: 0 60vw 0 6vw; }
+  .era { margin: 0 2.2rem 0 0; max-width: 88vw; }
+  .era__years { font-size: min(9.5vw, 9vh); -webkit-text-stroke-width: 1.5px; }
+  .era__name { font-size: 1.05rem; }
+  .era__sub { font-size: 0.75rem; }
+  .card__title { font-size: 0.85rem; }
+  .timeline__hint { bottom: 0.9rem; }
+
+  .apply { padding-top: 5rem; }
+  .panel__user { text-align: left; }
 }
 
 /* ---------- visitors who ask for less motion ---------- */
