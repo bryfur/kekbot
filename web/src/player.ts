@@ -1,6 +1,8 @@
 // Plays a highlight in an overlay, without leaving the page.
 import type { Video } from "./data/highlights.js";
 
+const playerOrigin = "https://www.youtube-nocookie.com";
+
 export function openPlayer(video: Video): void {
     const dialog = document.getElementById("player") as HTMLDialogElement | null;
     const frame = document.getElementById("player-frame");
@@ -9,7 +11,8 @@ export function openPlayer(video: Video): void {
         return;
     }
     const player = document.createElement("iframe");
-    player.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`;
+    // enablejsapi lets the page tell the player to pause (see the link below).
+    player.src = `${playerOrigin}/embed/${video.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
     player.title = video.title;
     player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     player.allowFullscreen = true;
@@ -20,6 +23,10 @@ export function openPlayer(video: Video): void {
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = "Watch on YouTube";
+    // The video opens on YouTube in a new tab: pause this one so the two do not play together.
+    link.addEventListener("click", () => {
+        player.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "pauseVideo", args: [] }), playerOrigin);
+    });
     caption.replaceChildren(`${video.date} · ${video.title}${video.creator ? ` · ${video.creator}` : ""} · `, link);
     dialog.showModal();
 }

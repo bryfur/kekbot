@@ -899,7 +899,10 @@ a:hover {
 /* ---------- video player ---------- */
 
 .player {
-  width: min(1100px, 94vw);
+  /* as large as the window allows: full width, or the height less the caption */
+  width: min(96vw, calc((100vh - 7rem) * 16 / 9));
+  max-width: none;
+  max-height: none;
   padding: 0;
   border: 1px solid var(--cyan);
   border-radius: 10px;
