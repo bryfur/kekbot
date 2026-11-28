@@ -31,6 +31,13 @@ compiled into the image.
 
 `deploy/compose.yaml` is the file the live site runs from (bot and TeamSpeak, under gVisor).
 
+## Updates and deployment
+
+Dependabot proposes dependency, base-image and Actions updates weekly; patch and minor ones
+merge themselves when the build passes. Every commit on `main` is published as
+`ghcr.io/bryfur/kekbot:latest`, and the server pulls it nightly with `deploy/guild-update`,
+which goes back to the previous image if the new one does not come up healthy.
+
 ## Discord setup
 
 The bot needs two **privileged gateway intents**, switched on in the Discord Developer

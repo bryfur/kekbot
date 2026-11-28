@@ -1,0 +1,48 @@
+#!/bin/sh
+# Nightly on the entry box (guild-update.timer): pull the image the pipeline
+# published and restart the bot if it changed. If the new one does not come up
+# healthy, the previous image is put back and the bad one is never tried again.
+# Installed as /usr/local/sbin/guild-update; safe to run by hand.
+set -eu
+IMAGE=ghcr.io/bryfur/kekbot:latest
+NAME=guild-kekbot-1
+REJECTED=/opt/guild/rejected-images
+cd /opt/guild
+touch "$REJECTED"
+
+old=$(docker inspect -f '{{.Image}}' "$NAME")
+docker pull -q "$IMAGE" >/dev/null
+new=$(docker image inspect -f '{{.Id}}' "$IMAGE")
+describe() { docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}} {{index .Config.Labels "org.opencontainers.image.revision"}}' "$1" | cut -c1-20; }
+
+if [ "$old" = "$new" ]; then
+    echo "kekbot is current: $(describe "$new")"
+    exit 0
+fi
+if grep -qx "$new" "$REJECTED"; then
+    docker tag "$old" "$IMAGE"
+    echo "the published image was rejected before; staying on $(describe "$old")"
+    exit 0
+fi
+
+healthy() {
+    i=0
+    while [ $i -lt 40 ]; do
+        [ "$(docker inspect -f '{{.State.Health.Status}}' "$NAME" 2>/dev/null)" = healthy ] && return 0
+        sleep 5; i=$((i + 1))
+    done
+    return 1
+}
+
+docker compose up -d kekbot >/dev/null 2>&1
+if healthy; then
+    docker tag "$old" kekbot:previous
+    echo "kekbot updated to $(describe "$new")"
+else
+    echo "the new image did not come up healthy; going back to $(describe "$old")" >&2
+    echo "$new" >> "$REJECTED"
+    docker tag "$old" "$IMAGE"
+    docker compose up -d kekbot >/dev/null 2>&1
+    healthy || echo "the previous image is not healthy either" >&2
+    exit 1
+fi

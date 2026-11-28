@@ -14,7 +14,7 @@ x-sandbox: &sandbox
 services:
   kekbot:
     <<: *sandbox
-    image: kekbot:2.5.2            # built from this repository (docker build -t kekbot:VERSION .)
+    image: ghcr.io/bryfur/kekbot:latest   # published by the pipeline; pulled nightly by guild-update
     env_file:
       - /opt/guild/kekbot.env      # secrets live here, not in the image; names in .env.example
     ports:
