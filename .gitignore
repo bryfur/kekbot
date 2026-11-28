@@ -6,3 +6,4 @@ source/config.ts
 .env
 *.log
 test/frontend/out/
+data/

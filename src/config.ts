@@ -11,7 +11,7 @@ function required(name: string): string {
 
 // Web
 export const port = Number.parseInt(process.env.PORT ?? "3000", 10);
-export const dburl = process.env.MONGODB_URL ?? "mongodb://mongo:27017/KEKBot";
+export const databaseFile = process.env.DATABASE_FILE ?? "data/kekbot.db";
 export const production = process.env.NODE_ENV === "production";
 
 // Discord bot

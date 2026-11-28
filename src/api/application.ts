@@ -1,30 +1,9 @@
 import { ChannelType, type APIEmbed, type Client, type TextChannel } from "discord.js";
 import { Router } from "express";
-import type { Db } from "mongodb";
 
 import * as config from "../config.js";
+import { formFields, type Application, type Store } from "../store.js";
 import { IsUserAuthorized } from "./discordauth.js";
-
-// The answers a visitor fills in on the application page.
-const formFields = ["gw2name", "attendance", "mic", "class", "experience", "build", "record", "capacity"] as const;
-
-interface ApplicationDocument {
-    id: string;
-    discordaccount: string;
-    gw2name: string;
-    attendance: string;
-    mic: string;
-    class: string;
-    experience: string;
-    build: string;
-    record: string;
-    capacity: string;
-    saved?: boolean;
-    submitted?: boolean;
-    accepted?: boolean;
-    alreadymember?: boolean;
-    messageid?: string;
-}
 
 function text(value: unknown, max: number): string {
     return typeof value === "string" ? value.slice(0, max) : "";
@@ -32,15 +11,15 @@ function text(value: unknown, max: number): string {
 
 // Only the form's own fields are taken from the browser. The bookkeeping fields
 // (messageid, submitted, accepted) come from the stored document, never the request.
-function readForm(body: Record<string, unknown>, id: string): ApplicationDocument {
-    const form = { id, discordaccount: text(body.discordaccount, 100) } as ApplicationDocument;
+function readForm(body: Record<string, unknown>, id: string): Application {
+    const form = { id, discordaccount: text(body.discordaccount, 100) } as Application;
     for (const field of formFields) {
         form[field] = text(body[field], 1024);
     }
     return form;
 }
 
-function buildEmbed(app: ApplicationDocument): APIEmbed {
+function buildEmbed(app: Application): APIEmbed {
     const answer = (value: string) => value || "-";   // Discord rejects empty field values
     return {
         color: 15323198,
@@ -59,9 +38,8 @@ function buildEmbed(app: ApplicationDocument): APIEmbed {
     };
 }
 
-export function application(db: Db, client: Client): Router {
+export function application(store: Store, client: Client): Router {
     const router = Router();
-    const apps = db.collection<ApplicationDocument>("applications");
 
     async function applicationChannel(): Promise<TextChannel> {
         const channel = await client.channels.fetch(config.applicationChannelId);
@@ -87,8 +65,7 @@ export function application(db: Db, client: Client): Router {
             res.sendStatus(401);
             return;
         }
-        const stored = await apps.findOne({ id }, { projection: { _id: 0 } });
-        res.json({ ...stored, alreadymember: await isMember(id) });
+        res.json({ ...store.getApplication(id), alreadymember: await isMember(id) });
     });
 
     router.put("/submit", async (req, res) => {
@@ -97,7 +74,7 @@ export function application(db: Db, client: Client): Router {
             res.sendStatus(401);
             return;
         }
-        const stored = await apps.findOne({ id });
+        const stored = store.getApplication(id);
         const form = readForm(req.body, id);
         const channel = await applicationChannel();
 
@@ -117,7 +94,7 @@ export function application(db: Db, client: Client): Router {
             messageid = (await channel.send({ embeds: [buildEmbed(form)] })).id;
         }
 
-        const document: ApplicationDocument = {
+        const document: Application = {
             ...form,
             alreadymember: stored?.alreadymember ?? false,
             messageid,
@@ -125,7 +102,7 @@ export function application(db: Db, client: Client): Router {
             saved: false,
             accepted: false,
         };
-        await apps.replaceOne({ id }, document, { upsert: true });
+        store.saveApplication(document);
         res.json(document);
     });
 
@@ -135,8 +112,8 @@ export function application(db: Db, client: Client): Router {
             res.sendStatus(401);
             return;
         }
-        const stored = await apps.findOne({ id });
-        const document: ApplicationDocument = {
+        const stored = store.getApplication(id);
+        const document: Application = {
             ...readForm(req.body, id),
             alreadymember: stored?.alreadymember ?? false,
             ...(stored?.messageid ? { messageid: stored.messageid } : {}),
@@ -144,7 +121,7 @@ export function application(db: Db, client: Client): Router {
             ...(stored?.accepted !== undefined ? { accepted: stored.accepted } : {}),
             saved: true,
         };
-        await apps.replaceOne({ id }, document, { upsert: true });
+        store.saveApplication(document);
         res.json(document);
     });
 

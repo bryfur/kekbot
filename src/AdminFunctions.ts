@@ -1,8 +1,8 @@
 import { ChannelType, type Message, type TextChannel } from "discord.js";
-import type { Db } from "mongodb";
 
 import { KEKError } from "./KEKError.js";
 import { PollFactory } from "./Poll.js";
+import type { Store } from "./store.js";
 
 type GuildMessage = Message<true>;
 
@@ -26,7 +26,7 @@ export async function echo(message: GuildMessage, tokens: string[]): Promise<voi
     await echoChannel.send(text);
 }
 
-export async function poll(message: GuildMessage, tokens: string[], db: Db): Promise<void> {
+export async function poll(message: GuildMessage, tokens: string[], store: Store): Promise<void> {
     if (tokens.length < 6) {
         throw new KEKError("Command does not have enough arguments");
     }
@@ -36,15 +36,15 @@ export async function poll(message: GuildMessage, tokens: string[], db: Db): Pro
     }
     const outputChannel = findTextChannel(message, tokens[4]);
 
-    const created = await PollFactory(tokens[1], tokens[2], tokens.slice(5), role, outputChannel, db);
+    const created = await PollFactory(tokens[1], tokens[2], tokens.slice(5), role, outputChannel, store);
     await created.start();
 }
 
 // Not implemented in the 2018 version either: these commands are accepted and do nothing.
-export async function info(_message: GuildMessage, _tokens: string[], _db: Db): Promise<void> {
+export async function info(_message: GuildMessage, _tokens: string[], _store: Store): Promise<void> {
 }
 
-export async function cancel(_message: GuildMessage, _tokens: string[], _db: Db): Promise<void> {
+export async function cancel(_message: GuildMessage, _tokens: string[], _store: Store): Promise<void> {
 }
 
 export async function help(message: GuildMessage): Promise<void> {

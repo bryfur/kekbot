@@ -1,10 +1,10 @@
 import { ChannelType, Client, Events, GatewayIntentBits, Partials, type Message } from "discord.js";
-import { MongoClient, type Db } from "mongodb";
 
 import * as AdminFunctions from "./AdminFunctions.js";
 import * as config from "./config.js";
 import { KEKError } from "./KEKError.js";
 import * as KEKWeb from "./KEKWeb.js";
+import { Store } from "./store.js";
 import { tokenize } from "./tokenize.js";
 
 // Reading admin commands needs the message text, and polls need the member
@@ -13,7 +13,7 @@ import { tokenize } from "./tokenize.js";
 const baseIntents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages];
 const privilegedIntents = [GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers];
 
-async function handleMessage(message: Message, db: Db): Promise<void> {
+async function handleMessage(message: Message, store: Store): Promise<void> {
     if (message.author.bot) {
         return;
     }
@@ -32,13 +32,13 @@ async function handleMessage(message: Message, db: Db): Promise<void> {
                 break;
             case "schedule":
             case "poll":
-                await AdminFunctions.poll(message, tokens, db);
+                await AdminFunctions.poll(message, tokens, store);
                 break;
             case "info":
-                await AdminFunctions.info(message, tokens, db);
+                await AdminFunctions.info(message, tokens, store);
                 break;
             case "cancel":
-                await AdminFunctions.cancel(message, tokens, db);
+                await AdminFunctions.cancel(message, tokens, store);
                 break;
             case "help":
                 await AdminFunctions.help(message);
@@ -52,13 +52,13 @@ async function handleMessage(message: Message, db: Db): Promise<void> {
     }
 }
 
-function createClient(intents: GatewayIntentBits[], db: Db): Client {
+function createClient(intents: GatewayIntentBits[], store: Store): Client {
     const client = new Client({ intents, partials: [Partials.Channel] });
     client.once(Events.ClientReady, ready => {
         console.log(`I am ready! Logged in as ${ready.user.tag}`);
     });
     client.on(Events.MessageCreate, message => {
-        handleMessage(message, db).catch(error => console.error(error));
+        handleMessage(message, store).catch(error => console.error(error));
     });
     client.on(Events.Error, error => console.error(error));
     return client;
@@ -66,8 +66,8 @@ function createClient(intents: GatewayIntentBits[], db: Db): Client {
 
 // Log in with the privileged intents; if Discord refuses them because they are
 // not enabled for this bot, log in without, so the website keeps working.
-async function login(db: Db): Promise<Client> {
-    const client = createClient([...baseIntents, ...privilegedIntents], db);
+async function login(store: Store): Promise<Client> {
+    const client = createClient([...baseIntents, ...privilegedIntents], store);
     try {
         await client.login(config.token);
         return client;
@@ -79,36 +79,38 @@ async function login(db: Db): Promise<Client> {
         await client.destroy();
         console.warn("Discord refused the privileged intents (Message Content, Server Members). " +
                      "Admin text commands and polls will not work until they are enabled in the Developer Portal.");
-        const limited = createClient(baseIntents, db);
+        const limited = createClient(baseIntents, store);
         await limited.login(config.token);
         return limited;
     }
 }
 
-const mongo = new MongoClient(config.dburl);
-await mongo.connect();
-console.log("Connected successfully to Database server");
-const db = mongo.db();
+const store = new Store(config.databaseFile);
+console.log(`Database ${config.databaseFile}: ${store.countApplications()} applications`);
 
 // If Discord is unreachable or the token is rejected, the website still starts
 // (logging in to the site and the form need Discord, the pages do not) and the
 // bot keeps trying to log in.
 let client: Client;
 try {
-    client = await login(db);
+    client = await login(store);
 } catch (error) {
     console.error("Discord login failed, retrying every minute:", error);
-    client = createClient(baseIntents, db);
+    client = createClient(baseIntents, store);
     const pending = client;
     const retry = setInterval(() => {
         pending.login(config.token).then(() => clearInterval(retry), () => undefined);
     }, 60_000);
     retry.unref();
 }
-KEKWeb.Start(client, db);
+const server = KEKWeb.Start(client, store);
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
-        Promise.allSettled([client.destroy(), mongo.close()]).finally(() => process.exit(0));
+        server.close();
+        client.destroy().catch(() => undefined).finally(() => {
+            store.close();
+            process.exit(0);
+        });
     });
 }
