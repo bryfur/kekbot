@@ -23,7 +23,7 @@ export const applicationChannelId = required("APPLICATION_CHANNEL_ID");
 // Discord OAuth (website login)
 export const clientId = required("DISCORD_CLIENT_ID");
 export const clientSecret = required("DISCORD_CLIENT_SECRET");
-export const redirectUri = process.env.OAUTH_REDIRECT_URI ?? "http://kekguild.com/api/discordauth/callback";
+export const redirectUri = process.env.OAUTH_REDIRECT_URI ?? "https://kekguild.com/api/discordauth/callback";
 
 // Session cookie signing key
 export const sessionKey = required("SESSION_KEY");
