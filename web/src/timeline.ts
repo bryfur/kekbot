@@ -74,13 +74,6 @@ export function startTimeline(): void {
             revealable.push(stop);
         }
     }
-    const end = el("div", "timeline__end");
-    end.append(el("p", "", "Be in the next one"));
-    const join = el("a", "button", "Apply");
-    join.href = "#apply";
-    end.append(join);
-    track.append(end);
-
     const tickButtons = eras.map((era, i) => {
         const button = el("button", "");
         // the full range, or just the first year where space is tight (see the small-screen rules)
