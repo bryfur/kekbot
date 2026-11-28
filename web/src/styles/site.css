@@ -481,6 +481,11 @@ a:hover {
   color: rgba(255, 255, 255, 0.75);
 }
 
+/* Items far outside the screen keep their place on the track but are not rendered (see timeline.ts). */
+.is-far {
+  content-visibility: hidden;
+}
+
 /* one video: a card above or below the line, tied to it by a stem and a dot */
 .stop {
   position: relative;

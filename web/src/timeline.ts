@@ -23,6 +23,8 @@ function card(video: Video): HTMLElement {
         const image = el("img", "");
         image.src = `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
         image.alt = "";
+        image.width = 320;      // mqdefault thumbnails are 320 x 180
+        image.height = 180;
         image.loading = "lazy";
         image.decoding = "async";
         thumb.append(image);
@@ -82,7 +84,7 @@ export function startTimeline(): void {
         button.title = era.name;
         button.addEventListener("click", () => {
             const top = section.getBoundingClientRect().top + window.scrollY;
-            window.scrollTo({ top: top + Math.max(0, eraPanels[i].offsetLeft - window.innerWidth * 0.08), behavior: "smooth" });
+            window.scrollTo({ top: top + Math.max(0, eraLefts[i] - window.innerWidth * 0.08), behavior: "smooth" });
         });
         ticks.append(button);
         return button;
@@ -92,11 +94,27 @@ export function startTimeline(): void {
     let distance = 0;       // how far the track can move, in px
     let current = -1;
 
+    // Where each item sits on the track, measured on load and on resize, never while scrolling.
+    let lefts: number[] = [];
+    let widths: number[] = [];
+    let eraLefts: number[] = [];
+    // What each item currently shows, so the page is only touched when that changes.
+    const shown: (boolean | undefined)[] = [];
+    const far: (boolean | undefined)[] = [];
+    const cullable = revealable.map(node => node.classList.contains("stop"));
+
     const measure = () => {
+        for (const node of revealable) {
+            node.classList.remove("is-far");    // measure everything as laid out
+        }
+        far.length = 0;
         distance = Math.max(0, track.scrollWidth - pin.clientWidth);
         section.style.height = reduced.matches ? "" : `${window.innerHeight + distance}px`;
-        eraPanels.forEach((panel, i) => {
-            tickButtons[i].style.left = `${distance ? Math.min(100, 100 * panel.offsetLeft / distance) : 0}%`;
+        lefts = revealable.map(node => node.offsetLeft);
+        widths = revealable.map(node => node.offsetWidth);
+        eraLefts = eraPanels.map(panel => panel.offsetLeft);
+        eraLefts.forEach((left, i) => {
+            tickButtons[i].style.left = `${distance ? Math.min(100, 100 * left / distance) : 0}%`;
         });
     };
 
@@ -104,25 +122,37 @@ export function startTimeline(): void {
         const scrolled = reduced.matches ? pin.scrollLeft : -section.getBoundingClientRect().top;
         const x = Math.min(distance, Math.max(0, scrolled));
         const progress = distance ? x / distance : 0;
+        const screen = window.innerWidth;
         if (!reduced.matches) {
             track.style.transform = `translate3d(${-x}px, 0, 0)`;
         }
         pin.style.setProperty("--p", progress.toFixed(4));
         pin.style.setProperty("--x", x.toFixed(1));
 
-        // Show whatever has come within 90 % of the screen width; hide it again when scrolled back.
-        const edge = x + window.innerWidth * 0.9;
-        for (const node of revealable) {
-            node.classList.toggle("is-in", node.offsetLeft < edge);
+        const edge = x + screen * 0.9;                              // items left of this have appeared
+        const nearFrom = x - screen * 1.5, nearTo = x + screen * 2.5;   // items outside this are not rendered at all
+        for (let i = 0; i < revealable.length; i++) {
+            // Only video stops are skipped: they have a fixed width. An era panel is as wide as its
+            // text, and an element that is not rendered counts as empty, so it would collapse.
+            const isFar = cullable[i] && (lefts[i] + widths[i] < nearFrom || lefts[i] > nearTo);
+            if (isFar !== far[i]) {
+                far[i] = isFar;
+                revealable[i].classList.toggle("is-far", isFar);
+            }
+            const isIn = lefts[i] < edge;
+            if (isIn !== shown[i]) {
+                shown[i] = isIn;
+                revealable[i].classList.toggle("is-in", isIn);
+            }
         }
 
         // The era whose panel has passed the left third of the screen is the current one.
         let now = 0;
-        eraPanels.forEach((panel, i) => {
-            if (panel.offsetLeft <= x + window.innerWidth * 0.35) {
+        for (let i = 0; i < eraLefts.length; i++) {
+            if (eraLefts[i] <= x + screen * 0.35) {
                 now = i;
             }
-        });
+        }
         if (now !== current) {
             current = now;
             years.textContent = eras[now].years;
