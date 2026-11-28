@@ -1,7 +1,11 @@
 orig
+public
 node_modules
 dist
+data
 .git
+.github
+test
 .env
 *.env
 *.log

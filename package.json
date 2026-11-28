@@ -7,9 +7,14 @@
     "node": ">=26"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "npm run build:server && npm run build:web",
+    "build:server": "tsc",
+    "build:web": "tsc -p web && vite build",
+    "dev:web": "vite",
     "start": "node dist/KEKBot.js",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "lint": "biome check",
+    "format": "biome check --write"
   },
   "dependencies": {
     "cookie-session": "^2.1.1",
@@ -20,6 +25,9 @@
     "@types/cookie-session": "^2.0.49",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "@biomejs/biome": "^2.6.9",
+    "sharp": "^0.35.5"
   }
 }

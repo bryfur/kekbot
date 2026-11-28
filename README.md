@@ -10,13 +10,12 @@ This is the 2026 port of the 2018 app, with the same behaviour and data on curre
 |---|---|---|
 | Node.js | 8 | 26 LTS |
 | discord.js | 11 | 14 |
-| MongoDB driver / server | 2.2 / 4.0 | 7 / 8.0 |
+| Database | MongoDB 4.0 | SQLite (built into Node) |
 | Express | 4 | 5 |
 | TypeScript | 2.5 | 7 (strict) |
 
-The static site in `public/` keeps its code; its CDN libraries are on the last releases of their lines
-(AngularJS 1.8.3, jQuery 3.7.1, Bootstrap 3.4.1, ui-router 0.4.3, ui-bootstrap 2.5.6, AOS 2.3.4).
-`test/frontend/compare.cjs` loads two copies of the site in headless Chromium and prints what each does.
+The site in `web/` is plain HTML, CSS and TypeScript built with Vite: no framework and no CDNs.
+It keeps the 2018 look by using the same CSS rules (a subset of Bootstrap 3 and of AOS, both vendored).
 
 ## Run
 
@@ -26,7 +25,7 @@ compiled into the image.
     npm ci && npm run build
     npm start
 
-    docker build -t kekbot:2 .
+    docker build -t kekbot:2 .      # the database is /data/kekbot.db: mount a volume at /data
 
 ## Discord setup
 
@@ -50,9 +49,10 @@ polls do not; it logs a warning saying so.
 ## Test
 
     npm run build
-    MONGODB_URL=mongodb://localhost:27017/KEKBotTest npm test
+    npm test
 
-The tests use a real MongoDB and stand-ins for Discord; nothing is posted.
+The tests use an in-memory database and stand-ins for Discord; nothing is posted.
+`test/frontend/run.sh visual.cjs <old site> dist/web <out>` compares two builds of the site pixel by pixel.
 
 ## Changes from the 2018 behaviour
 

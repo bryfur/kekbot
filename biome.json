@@ -1,0 +1,43 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "files": {
+    "includes": [
+      "src/**",
+      "web/src/**",
+      "web/index.html",
+      "test/**",
+      "scripts/**",
+      "*.json",
+      "*.ts",
+      "!web/src/styles/bootstrap3-subset.css",
+      "!test/frontend/out"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "style": {
+        "useTemplate": "off"
+      },
+      "suspicious": {
+        "noConsole": "off",
+        "noDuplicateProperties": "off",
+        "useIterableCallbackReturn": "off"
+      },
+      "a11y": {
+        "useGenericFontNames": "off",
+        "useSemanticElements": "off"
+      },
+      "performance": {
+        "useDomNodeTextContent": "off"
+      }
+    }
+  },
+  "assist": {
+    "enabled": false
+  }
+}

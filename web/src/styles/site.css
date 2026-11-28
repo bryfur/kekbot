@@ -1,0 +1,188 @@
+/* The site's own styles, on top of bootstrap3-subset.css. */
+
+body {
+  font-family: Helvetica, Tahoma;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+a {
+  text-decoration: none;
+  color: #FF4081;
+}
+
+/* Fixed full-screen wallpaper behind the page */
+.backgrounds {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  transform: translateZ(0);
+  z-index: -1;
+}
+
+.backgrounds .background {
+  width: 100%;
+  height: 100%;
+  background-image: url("../assets/wallpaper.png");
+  background-image: image-set(url("../assets/wallpaper.webp") type("image/webp"), url("../assets/wallpaper.png") type("image/png"));
+  background-size: cover;
+  background-position: center center;
+  position: absolute;
+  left: 0;
+  top: 0;
+  background-attachment: fixed;
+}
+
+/* Application form */
+.bold {
+  position: relative;
+  overflow: hidden;
+  color: #FFF;
+  text-align: center;
+  text-shadow: -1px 0 black, 0 1px black, 1px 0 black, 0 -1px black;
+  font-size: 150%;
+  font-weight: bold;
+  background: rgba(14, 15, 52, 0.589);
+}
+
+.applicat {
+  background: rgba(14, 15, 52, 0.589);
+  opacity: .98;
+}
+
+/* Hero */
+.hero {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  color: #FFF;
+  text-align: center;
+}
+
+.hero__scroll {
+  font-size: 150%;
+  position: absolute;
+  bottom: 60px;
+  width: 200px;
+  margin: auto;
+  display: block;
+  cursor: pointer;
+  padding-bottom: 40px;
+  left: 0;
+  right: 0;
+  text-transform: uppercase;
+}
+
+.hero__scroll .chevron {
+  margin-top: 20px;
+  display: block;
+  animation: pulse 2s infinite;
+  color: #FF4081;
+}
+
+@keyframes pulse {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(0, 10px); }
+  100% { transform: translate(0, 0); }
+}
+
+.chevron::before {
+  border-style: solid;
+  border-width: 0.25em 0.25em 0 0;
+  content: '';
+  display: inline-block;
+  height: 20px;
+  position: relative;
+  transform: rotate(-45deg);
+  vertical-align: top;
+  width: 20px;
+}
+
+.chevron.bottom::before {
+  top: 0;
+  transform: rotate(135deg);
+}
+
+/* Sections */
+.section {
+  width: 100%;
+  float: left;
+  overflow: hidden;
+}
+
+.section-title {
+  text-align: center;
+  color: #FFF;
+  text-transform: uppercase;
+  font-weight: normal;
+  padding: 30px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  width: 100%;
+  clear: both;
+  background: rgba(14, 15, 52, 0.438);
+}
+
+.container {
+  width: 970px;
+  margin: 0 auto;
+  max-width: 90%;
+  transform: translateZ(1000px);
+}
+
+.video {
+  width: 75%;
+  clear: both;
+}
+
+.video--left {
+  margin-left: -120px;
+  float: left;
+}
+
+.video--right {
+  margin-right: -120px;
+  float: right;
+}
+
+/* Buttons: pink outline that fills from the middle on hover */
+.btn {
+  padding: 10px 20px;
+  border: 1px solid #FF4081;
+  display: inline-block;
+  position: relative;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 1px;
+  top: 0;
+  bottom: 0;
+  margin: auto;
+  background: #FF4999;
+  transition: transform 0.2s ease;
+  z-index: 0;
+  opacity: 0;
+}
+
+.btn:hover {
+  color: #FFF;
+}
+
+.btn:hover::before {
+  transform: scaleX(200);
+  opacity: 1;
+}
