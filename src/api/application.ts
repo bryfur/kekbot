@@ -27,7 +27,7 @@ function buildEmbed(app: Application): APIEmbed {
         author: { name: app.discordaccount || app.id },
         fields: [
             { name: "**What is your name and your GW2 ingame name (Example.1234)?**", value: answer(app.gw2name) },
-            { name: "**We raid Sun/Mon/Weds 9:30 EST, are you available all these times?**", value: answer(app.attendance) },
+            { name: "**When are you available?**", value: answer(app.attendance) },
             { name: "**Will you actively use your mic to contribute to the guild during raids and other times?**", value: answer(app.mic) },
             { name: "**What is/are your main classes?**", value: answer(app.class) },
             { name: "**What is your prior experience in wvw guilds?**", value: answer(app.experience) },
