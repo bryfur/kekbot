@@ -434,6 +434,12 @@ a:hover {
   box-shadow: 0 0 16px rgba(42, 246, 255, 0.8), 0 0 40px rgba(255, 46, 136, 0.5);
 }
 
+/* each era's colour, on its title panel and its videos (the same values as in timeline.ts) */
+.accent-0 { --accent: 255, 46, 136; }
+.accent-1 { --accent: 42, 246, 255; }
+.accent-2 { --accent: 160, 107, 255; }
+.accent-3 { --accent: 255, 210, 63; }
+
 /* an era's opening panel */
 .era {
   position: relative;

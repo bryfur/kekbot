@@ -7,47 +7,9 @@ import { eras, type Video } from "./data/highlights.js";
 import { openPlayer } from "./player.js";
 
 
-// Each era has its own accent colour (as "r, g, b"), used for its cards, dots and title.
+// Each era has its own accent colour (as "r, g, b"). The cards and era titles get theirs from the
+// .accent-N classes in site.css (same values); this list colours the heading as eras go by.
 const accents = ["255, 46, 136", "42, 246, 255", "160, 107, 255", "255, 210, 63"];
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
-    const node = document.createElement(tag);
-    node.className = className;
-    if (text !== undefined) {
-        node.textContent = text;
-    }
-    return node;
-}
-
-function card(video: Video): HTMLElement {
-    const node = el(video.id ? "button" : "div", `card${video.id ? "" : " card--lost"}`);
-    const thumb = el("div", "card__thumb");
-    if (video.id) {
-        const image = el("img", "");
-        // Our own copy (scripts/fetch-thumbs.mjs); YouTube's if we do not have one.
-        image.src = `/thumbs/${video.id}.webp`;
-        image.addEventListener("error", () => {
-            image.src = `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
-        }, { once: true });
-        image.alt = "";
-        image.width = 320;      // 16:9 either way
-        image.height = 180;
-        image.loading = "lazy";
-        image.decoding = "async";
-        thumb.append(image);
-        (node as HTMLButtonElement).type = "button";
-        node.addEventListener("click", () => openPlayer(video));
-    } else {
-        thumb.textContent = "Lost footage";
-    }
-    const body = el("div", "card__body");
-    body.append(el("p", "card__title", video.title));
-    if (video.creator) {
-        body.append(el("p", "card__by", video.creator));
-    }
-    node.append(thumb, body);
-    return node;
-}
 
 export function startTimeline(): void {
     const section = document.querySelector<HTMLElement>(".timeline");
@@ -61,43 +23,34 @@ export function startTimeline(): void {
         return;
     }
 
-    // Build the track: for each era a title panel, then its videos alternating above and below the line.
-    const eraPanels: HTMLElement[] = [];
-    const revealable: HTMLElement[] = [];
-    let index = 0;
-    for (const [e, era] of eras.entries()) {
-        const accent = accents[e % accents.length];
-        const panel = el("div", "era");
-        panel.style.setProperty("--accent", accent);
-        panel.append(el("div", "era__years", era.years), el("p", "era__name", era.name));
-        if (era.subtitle) {
-            panel.append(el("p", "era__sub", era.subtitle));
+    // The track and the era ticks are already in the page: vite.config.ts writes them into the
+    // HTML at build time, from the same list, so search engines and visitors without script get
+    // the videos too. Here they are only given their behaviour.
+    const eraPanels = [...track.querySelectorAll<HTMLElement>(":scope > .era")];
+    const revealable = [...track.children] as HTMLElement[];
+    const videos: Video[] = eras.flatMap(era => era.videos).filter(video => video.id);
+    track.querySelectorAll<HTMLButtonElement>("button.card").forEach((node, i) => {
+        const video = videos[i];
+        node.addEventListener("click", () => openPlayer(video));
+        // Our own thumbnail (scripts/fetch-thumbs.mjs); YouTube's if we do not have one.
+        const image = node.querySelector("img");
+        if (image) {
+            const fallback = () => {
+                image.src = `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`;
+            };
+            if (image.complete && image.naturalWidth === 0 && image.currentSrc) {
+                fallback();     // it failed before this script ran
+            } else {
+                image.addEventListener("error", fallback, { once: true });
+            }
         }
-        track.append(panel);
-        eraPanels.push(panel);
-        revealable.push(panel);
-
-        for (const [n, video] of era.videos.entries()) {
-            const last = n === era.videos.length - 1 ? " stop--last" : "";
-            const stop = el("div", `stop ${index++ % 2 ? "stop--down" : "stop--up"}${last}`);
-            stop.style.setProperty("--accent", accent);
-            stop.append(el("span", "stop__date", video.date), card(video));
-            track.append(stop);
-            revealable.push(stop);
-        }
-    }
-    const tickButtons = eras.map((era, i) => {
-        const button = el("button", "");
-        // the full range, or just the first year where space is tight (see the small-screen rules)
-        button.append(el("span", "tick__long", era.years), el("span", "tick__short", era.years.slice(0, 4)));
-        button.type = "button";
-        button.title = era.name;
+    });
+    const tickButtons = [...ticks.querySelectorAll<HTMLButtonElement>("button")];
+    tickButtons.forEach((button, i) => {
         button.addEventListener("click", () => {
             const top = section.getBoundingClientRect().top + window.scrollY;
             window.scrollTo({ top: top + Math.max(0, eraLefts[i] - window.innerWidth * 0.08), behavior: "smooth" });
         });
-        ticks.append(button);
-        return button;
     });
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
