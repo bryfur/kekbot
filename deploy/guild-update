@@ -37,6 +37,7 @@ healthy() {
 docker compose up -d kekbot >/dev/null 2>&1
 if healthy; then
     docker tag "$old" kekbot:previous
+    docker image prune -f >/dev/null      # older, now untagged, images; kekbot:previous is kept
     echo "kekbot updated to $(describe "$new")"
 else
     echo "the new image did not come up healthy; going back to $(describe "$old")" >&2
