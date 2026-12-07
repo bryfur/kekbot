@@ -27,9 +27,9 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
-    "@biomejs/biome": "^2.6.9",
-    "sharp": "^0.35.5",
+    "vite": "^8.4.1",
+    "@biomejs/biome": "^2.6.10",
+    "sharp": "^0.35.6",
     "@fontsource/orbitron": "^5",
     "@fontsource/exo-2": "^5"
   }
