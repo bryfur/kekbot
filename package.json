@@ -31,6 +31,6 @@
     "@biomejs/biome": "^2.6.12",
     "sharp": "^0.35.6",
     "@fontsource/orbitron": "^5",
-    "@fontsource/exo-2": "^5"
+    "@fontsource/exo-2": "^6"
   }
 }
